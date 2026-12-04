@@ -135,6 +135,67 @@ projectModal?.querySelectorAll('[data-close-modal]').forEach((element) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeProjectModal();
+
+  
+// =================================
+// STAGE 6 - WORKING CONTACT FORM
+// =================================
+
+const contactForm = document.getElementById("contactForm");
+
+if (contactForm) {
+    contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const status = document.getElementById("formStatus");
+        const submitButton = contactForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (!contactForm.checkValidity()) {
+            contactForm.reportValidity();
+            return;
+        }
+
+        const originalText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+        status.textContent = "Please wait, sending your message...";
+
+        try {
+            const response = await fetch(contactForm.action, {
+                method: "POST",
+                body: new FormData(contactForm),
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.ok) {
+                status.textContent =
+                    "Thank you! Your message has been sent successfully.";
+
+                status.style.color = "#38bdf8";
+                contactForm.reset();
+            } else {
+                status.textContent =
+                    "Sorry, your message could not be sent. Please try again.";
+
+                status.style.color = "#f87171";
+            }
+        } catch (error) {
+            status.textContent =
+                "Connection error. Please check your internet and try again.";
+
+            status.style.color = "#f87171";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalText;
+        }
+    });
+}
+
 });
 
 if (window.lucide) window.lucide.createIcons();
